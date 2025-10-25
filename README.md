@@ -1,20 +1,39 @@
-## Simplest Implementation of Redux Thunk
+### createSlice only from redux tool kit
 
-#### Old
-- It uses google font
-- global.css & page.module.css for css
-- page.tsx & layout.tsx for main app structure
-#### New
- - It uses THUNK
- - ***double thunk await works*** in component & also in service
- - ***naming thunk functions as service*** as Naming Convention
+```typescript
+import { createSlice } from '@reduxjs/toolkit';
 
-### Note
+const initialState = {
+    items: [],
+    loading: false,
+    error: null,
+};
 
- - No need to use `createAsyncThunk` from [rkt](https://redux-toolkit.js.org/api/createAsyncThunk)
-	 - because its response has below signature
-		 - `pending`:  `users/requestStatus/pending`
-		 - `fulfilled`:  `users/requestStatus/fulfilled`
-		 - `rejected`:  `users/requestStatus/rejected`
-	- and later in actual usage it had created further complexity in reducer
-	- also added complexity in component usage
+// Slice only from redux tool kit
+
+const itemsSlice = createSlice({
+    name: 'items',
+    initialState,
+    reducers: {
+        clearError: (state) => {
+            state.error = null;
+        },
+        fetchItemsStart: (state) => {
+            state.loading = true;
+            state.error = null;
+        },
+        fetchItemsSuccess: (state, action) => {
+            state.loading = false;
+            state.items = action.payload;
+            // not setting error here because after error notification is triggered,
+            // it fires clearError which sets error to null
+        },
+        fetchItemsFailure: (state, action) => {
+            state.loading = false;
+            state.error = action.payload;
+        },
+    },
+});
+```
+export const { clearError, fetchItemsStart, fetchItemsSuccess, fetchItemsFailure, createItemStart, createItemSuccess, createItemFailure, updateItemStart, updateItemSuccess, updateItemFailure, deleteItemStart, deleteItemSuccess, deleteItemFailure } = itemsSlice.actions;
+export default itemsSlice.reducer;
